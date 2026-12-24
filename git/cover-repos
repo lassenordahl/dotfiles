@@ -1,0 +1,14 @@
+#!/bin/sh
+# Usage: git/cover-repos <repo>...   Adds the AI co-author hooks to existing clones (new clones get them from
+# init.templateDir). Only needed with git older than 2.54. Never replaces a hook that is already there.
+src=$(cd "$(dirname "$0")" && pwd)/template/hooks
+for r in "$@"; do
+  d=$(cd "$r" 2>/dev/null && cd "$(git rev-parse --git-common-dir 2>/dev/null || echo /nonexistent)" 2>/dev/null && pwd) || { echo "skipped (not a repo): $r"; continue; }
+  mkdir -p "$d/hooks"
+  for h in prepare-commit-msg commit-msg; do
+    if [ ! -e "$d/hooks/$h" ]; then cp "$src/$h" "$d/hooks/$h" && chmod +x "$d/hooks/$h"
+    elif ! grep -q strip-ai-coauthors "$d/hooks/$h"; then echo "has its own $h: $r"; fi
+  done
+  p=$(git -C "$r" config --local core.hooksPath) && echo "uses its own hooks folder ($p): $r"
+done
+exit 0

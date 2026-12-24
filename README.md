@@ -35,6 +35,10 @@ Files in `~` are symlinks into this repo, so editing `~/.zshrc` edits the repo.
 - Push changes: `cd ~/dotfiles && git commit -am "..." && git push`
 - Pull changes: `dotsync`
 
+## No AI co-authors
+
+`git/strip-ai-coauthors` runs on every commit and drops `Co-authored-by:` lines naming Claude, Cursor, Copilot, Codex, Devin and similar. Human co-authors stay. Git older than 2.54 also needs `git/cover-repos ~/dev/*` once for clones that already exist.
+
 ## Machine-specific config
 
 Not tracked, so put per-machine stuff here:

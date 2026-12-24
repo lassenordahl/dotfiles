@@ -10,6 +10,14 @@
 	smudge = git-lfs smudge -- %f
 	process = git-lfs filter-process
 	required = true
+# Never credit AI agents as co-authors. [hook] needs git 2.54+; the template covers older git.
+[hook "strip-ai-coauthors"]
+	event = prepare-commit-msg
+	event = commit-msg
+	event = applypatch-msg
+	command = "f=~/dotfiles/git/strip-ai-coauthors; [ ! -f \"$f\" ] || sh \"$f\""
+[init]
+	templateDir = ~/dotfiles/git/template
 # Machine-specific settings (credential helpers etc.), not tracked
 [include]
 	path = ~/.gitconfig.local

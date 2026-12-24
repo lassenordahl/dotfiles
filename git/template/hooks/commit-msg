@@ -1,0 +1,4 @@
+#!/bin/sh
+# For git older than 2.54, which ignores [hook] in .gitconfig. Drops AI co-author lines.
+f="$HOME/dotfiles/git/strip-ai-coauthors"
+[ ! -f "$f" ] || sh "$f" "$@"

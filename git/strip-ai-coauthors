@@ -1,0 +1,17 @@
+#!/bin/sh
+# Git message hook: drops "Co-authored-by:" lines that name an AI agent. Human co-authors stay.
+# Wired up globally by [hook "strip-ai-coauthors"] in .gitconfig (needs git 2.54+), next to each repo's own hooks.
+msg=$1
+[ -f "$msg" ] || exit 0
+
+emails='@anthropic\.com|@cursor\.(com|sh)|@openai\.com|@cognition\.(ai|com)|@devin\.ai|@aider\.chat|@ampcode\.com|@windsurf\.com|@codeium\.com|@opencode\.ai'
+bots='(claude|cursor|cursoragent|copilot|codex|devin-ai-integration|gemini-code-assist|google-labs-jules|chatgpt-codex-connector|copilot-swe-agent)(\[bot\])?@users\.noreply\.github\.com'
+names='(claude( (code|opus|sonnet|haiku|fable)[^<]*)?|cursor( agent)?|(github )?copilot|(openai )?codex|devin( ai)?|gemini( cli| code assist)?|aider[^<]*|amp|windsurf|opencode|jules)'
+ai="^co-authored-by:[[:space:]]*($names[[:space:]]*(<|\$)|.*($emails)|.*[<+]$bots)"
+
+grep -qiE "$ai" "$msg" || exit 0
+tmp=$(mktemp) || exit 0
+grep -viE "$ai" "$msg" > "$tmp"
+[ $? -le 1 ] && cat "$tmp" > "$msg"
+rm -f "$tmp"
+exit 0
