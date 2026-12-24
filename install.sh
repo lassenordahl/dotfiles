@@ -23,6 +23,9 @@ link zsh/.zshrc      "$HOME/.zshrc"
 link git/.gitconfig  "$HOME/.gitconfig"
 link git/ignore      "$HOME/.config/git/ignore"
 
+# Claude Code: no attribution lines in commits or pull requests
+python3 "$DIR/claude/no-attribution" || echo "warning: couldn't turn off Claude attribution"
+
 touch "$HOME/.zshrc.local" "$HOME/.gitconfig.local"
 
 if [[ "$(basename "${SHELL:-}")" != "zsh" ]] && command -v zsh >/dev/null; then

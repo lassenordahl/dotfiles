@@ -1,5 +1,7 @@
 #!/bin/sh
-# Git message hook: drops "Co-authored-by:" lines that name an AI agent. Human co-authors stay.
+# Git message hook: drops the lines AI agents add about themselves: "Co-authored-by:" naming an agent,
+# "Generated with [Claude Code](...)", "Claude-Session:" links and model trailers. Human co-authors and
+# ordinary sentences that mention these tools stay.
 # Wired up globally by [hook "strip-ai-coauthors"] in .gitconfig (needs git 2.54+), next to each repo's own hooks.
 msg=$1
 [ -f "$msg" ] || exit 0
@@ -8,6 +10,12 @@ emails='@anthropic\.com|@cursor\.(com|sh)|@openai\.com|@cognition\.(ai|com)|@dev
 bots='(claude|cursor|cursoragent|copilot|codex|devin-ai-integration|gemini-code-assist|google-labs-jules|chatgpt-codex-connector|copilot-swe-agent)(\[bot\])?@users\.noreply\.github\.com'
 names='(claude( (code|opus|sonnet|haiku|fable)[^<]*)?|cursor( agent)?|(github )?copilot|(openai )?codex|devin( ai)?|gemini( cli| code assist)?|aider[^<]*|amp|windsurf|opencode|jules)'
 ai="^co-authored-by:[[:space:]]*($names[[:space:]]*(<|\$)|.*($emails)|.*[<+]$bots)"
+
+tool='(claude( code)?( (opus|sonnet|haiku|fable)[ 0-9.]*)?|cursor( agent)?|(github )?copilot|(openai )?codex|devin( ai)?|gemini( cli| code assist)?|aider|amp|windsurf|opencode|jules)'
+ai="$ai|^[[:space:]]*🤖[[:space:]]*(generated|created|written|made|built|co-authored)[[:space:]]"
+ai="$ai|^[[:space:]]*(generated|created|written|made|built|co-authored) (with|by|using) \\[?$tool[]]?(\\([^)]*\\))?[.!]?[[:space:]]*\$"
+ai="$ai|^(generated|assisted|created|written)-(by|with):[[:space:]]*\\[?$names[]]?[[:space:]]*([<(:]|\$)"
+ai="$ai|^claude-session:|^(ai-)?model:[[:space:]]*claude|^[[:space:]]*https://claude\\.ai/code/[^[:space:]]*[[:space:]]*\$"
 
 grep -qiE "$ai" "$msg" || exit 0
 tmp=$(mktemp) || exit 0

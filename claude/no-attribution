@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""Turns off Claude Code's attribution in commits and pull requests, keeping every other setting.
+
+Usage: claude/no-attribution [settings.json]...   (default: ~/.claude/settings.json)
+"""
+import json
+import sys
+from pathlib import Path
+
+OFF = {"commit": "", "pr": "", "sessionUrl": False}
+
+for path in [Path(p) for p in sys.argv[1:]] or [Path.home() / ".claude" / "settings.json"]:
+    text = path.read_text(encoding="utf-8") if path.exists() else ""
+    settings = json.loads(text) if text.strip() else {}
+    if settings.get("attribution") == OFF:
+        continue
+    settings["attribution"] = OFF
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(settings, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"Claude attribution off in {path}")

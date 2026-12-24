@@ -35,9 +35,9 @@ Files in `~` are symlinks into this repo, so editing `~/.zshrc` edits the repo.
 - Push changes: `cd ~/dotfiles && git commit -am "..." && git push`
 - Pull changes: `dotsync`
 
-## No AI co-authors
+## No AI attribution
 
-`git/strip-ai-coauthors` runs on every commit and drops `Co-authored-by:` lines naming Claude, Cursor, Copilot, Codex, Devin and similar. Human co-authors stay. Git older than 2.54 also needs `git/cover-repos ~/dev/*` once for clones that already exist.
+`git/strip-ai-coauthors` runs on every commit and drops the lines agents add about themselves: `Co-authored-by:` naming Claude, Cursor, Copilot, Codex, Devin and similar, "Generated with Claude Code", `Claude-Session:` links and model trailers. Human co-authors stay. `install.sh` also runs `claude/no-attribution`, which turns attribution off in `~/.claude/settings.json` for commits and pull requests. Git older than 2.54 also needs `git/cover-repos ~/dev/*` once for clones that already exist.
 
 ## Machine-specific config
 
